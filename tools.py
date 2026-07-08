@@ -262,9 +262,6 @@ def draft_acknowledgment(category: str, priority: str, customer_name: Optional[s
     return {"category": category, "priority": priority, "message": message}
 
 
-# ---------------------------------------------------------------------------
-# TOOL 4 (stretch): human_escalation
-# ---------------------------------------------------------------------------
 
 def human_escalation(reason: str, payload: Dict[str, Any]) -> Dict[str, Any]:
     """
@@ -290,10 +287,6 @@ def get_escalation_log() -> List[Dict[str, Any]]:
     return list(_ESCALATION_LOG)
 
 
-# ---------------------------------------------------------------------------
-# Tool registry: used by both the LLM agent (as function-calling schemas)
-# and the local agent (as a plain name -> callable map).
-# ---------------------------------------------------------------------------
 
 TOOL_FUNCTIONS = {
     "kb_lookup": kb_lookup,
@@ -302,8 +295,7 @@ TOOL_FUNCTIONS = {
     "human_escalation": human_escalation,
 }
 
-# JSON-schema tool definitions in Anthropic's tool-use format, reused by
-# llm_agent.py so the *same* python functions back both execution paths.
+
 TOOL_SCHEMAS = [
     {
         "name": "kb_lookup",
