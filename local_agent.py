@@ -1,47 +1,9 @@
-"""
-local_agent.py
----------------
-A deterministic, dependency-free reasoning agent that runs WITHOUT an API
-key. It is the default execution path for this project so the whole thing
-is runnable and testable offline.
-
-Important: this is NOT "if 'urgent' in text: return P0". It is a small
-multi-step pipeline that:
-
-  1. Extracts weighted multi-category signal scores from the ticket text
-     (many phrases per category, not a single keyword check).
-  2. Calls the REAL kb_lookup tool and REAL similar_ticket_search tool to
-     gather external evidence (precedent from a knowledge base and from
-     past resolved tickets), and lets those results shift the decision.
-  3. Synthesizes category + priority from the combination of (signal
-     scores, KB severity, similar-ticket historical priority, urgency
-     lexicon, metadata like customer_tier).
-  4. Computes a confidence score. If confidence is too low, it calls the
-     REAL human_escalation tool instead of guessing.
-  5. Otherwise calls the REAL draft_acknowledgment tool to produce the
-     next customer-facing artifact.
-
-Every step is recorded as a ReasoningStep with a human-readable `thought`,
-so the full trace is inspectable -- this is what "no silent magic" means
-in practice. Swap this module for llm_agent.py to get the identical
-interface backed by Claude's real tool-calling instead.
-"""
-
 from __future__ import annotations
 import time
 from typing import Any, Dict, List, Tuple
 
 from schema import TriageInput, TriageOutput, ReasoningStep, ToolCallRecord
 import tools
-
-
-# ---------------------------------------------------------------------------
-# Signal lexicons. Each category has many weighted phrases -- multi-word
-# phrases are matched first (they're more specific), then single words.
-# This produces a *score per category*, not a single winner-take-all match,
-# which is what lets later steps (tool evidence, metadata) actually move
-# the decision instead of it being locked in by string matching alone.
-# ---------------------------------------------------------------------------
 
 CATEGORY_SIGNALS: Dict[str, Dict[str, float]] = {
     "technical_bug": {
@@ -140,7 +102,7 @@ class LocalTriageAgent:
             ),
         ))
 
-        # -- Step 2: consult knowledge base (REAL tool call) -----------------
+        # Step 2: consult knowledge base
         step_no += 1
         t0 = time.time()
         kb_result = tools.kb_lookup(query=ticket.text, category=top_cat if top_score > 0 else None, top_k=3)
@@ -162,7 +124,7 @@ class LocalTriageAgent:
             tool_call=tc1,
         ))
 
-        # -- Step 3: consult past similar tickets (REAL tool call) -----------
+        # -- Step 3: consult past similar tickets 
         step_no += 1
         t0 = time.time()
         sim_result = tools.similar_ticket_search(query=ticket.text, top_k=3)
