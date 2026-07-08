@@ -1,16 +1,3 @@
-"""
-run_examples.py
-----------------
-Runs the TriageAgent over every ticket in examples/inputs.json, writes:
-  - examples/outputs/<id>.json          (full trace, one file per ticket)
-  - examples/outputs.json               (all results combined)
-  - examples/SUMMARY.md                 (human-readable table)
-
-Usage:
-    python run_examples.py                 # local deterministic agent (default, offline)
-    python run_examples.py --mode llm      # real Claude tool-calling (needs ANTHROPIC_API_KEY)
-"""
-
 import argparse
 import json
 import os
