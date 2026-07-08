@@ -1,26 +1,3 @@
-"""
-llm_agent.py
-------------
-The "real LLM tool calling" execution path: drives Claude through
-Anthropic's native tool-use loop, using the *exact same* tool
-implementations from tools.py (TOOL_FUNCTIONS / TOOL_SCHEMAS).
-
-This requires the `anthropic` package and an ANTHROPIC_API_KEY environment
-variable. It is not exercised in the bundled /examples (those are generated
-by local_agent.py so the project runs fully offline), but this module is a
-complete, working implementation -- swap AGENT_MODE=llm (see agent.py) to
-use it against the live API.
-
-The loop:
-  1. Send the ticket + system prompt (instructions, category/priority
-     definitions, and required output schema) with `tools=TOOL_SCHEMAS`.
-  2. While Claude responds with tool_use blocks: execute the real python
-     function, append a tool_result, and record everything (input, output,
-     Claude's own stated reasoning text) into the visible trace.
-  3. When Claude stops calling tools and returns final structured JSON,
-     parse it into a TriageOutput.
-"""
-
 from __future__ import annotations
 import json
 import os
@@ -60,7 +37,7 @@ class LLMTriageAgent:
 
     def __init__(self, model: str = MODEL):
         try:
-            import anthropic  # noqa: F401
+            import anthropic  
         except ImportError as e:
             raise RuntimeError(
                 "The 'anthropic' package is required for LLMTriageAgent. "
@@ -74,7 +51,7 @@ class LLMTriageAgent:
         self.model = model
 
     def triage(self, ticket: TriageInput) -> TriageOutput:
-        import anthropic  # local import so module import itself never requires the package
+        import anthropic  
 
         user_content = f"Ticket id: {ticket.id}\nMetadata: {json.dumps(ticket.metadata)}\n\nTicket text:\n{ticket.text}"
         messages: List[Dict[str, Any]] = [{"role": "user", "content": user_content}]
@@ -85,7 +62,7 @@ class LLMTriageAgent:
         escalated = False
         ack_text = None
 
-        for _ in range(6):  # hard cap on agent turns to avoid runaway loops
+        for _ in range(6):  
             response = self.client.messages.create(
                 model=self.model,
                 max_tokens=1500,
@@ -94,7 +71,7 @@ class LLMTriageAgent:
                 messages=messages,
             )
 
-            # Record any reasoning text Claude produced this turn.
+           
             text_parts = [b.text for b in response.content if b.type == "text"]
             if text_parts:
                 step_no += 1
@@ -103,12 +80,12 @@ class LLMTriageAgent:
             tool_use_blocks = [b for b in response.content if b.type == "tool_use"]
 
             if response.stop_reason != "tool_use" or not tool_use_blocks:
-                # Final answer expected in the text content.
+                
                 final_text = " ".join(text_parts).strip()
                 try:
                     parsed = json.loads(final_text)
                 except json.JSONDecodeError:
-                    # Be lenient: try to extract the first {...} block.
+                   
                     start, end = final_text.find("{"), final_text.rfind("}")
                     parsed = json.loads(final_text[start:end + 1])
 
@@ -130,7 +107,7 @@ class LLMTriageAgent:
                     agent_mode="llm",
                 )
 
-            # Execute every requested tool call for real, then continue the loop.
+            
             messages.append({"role": "assistant", "content": response.content})
             tool_results = []
             for block in tool_use_blocks:
@@ -139,7 +116,7 @@ class LLMTriageAgent:
                 t0 = time.time()
                 try:
                     output = fn(**block.input)
-                except Exception as e:  # surface tool errors back to the model
+                except Exception as e:  
                     output = {"error": str(e)}
                 latency = (time.time() - t0) * 1000
 
