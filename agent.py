@@ -1,21 +1,3 @@
-"""
-agent.py
---------
-Single public entry point: TriageAgent. Picks a backend:
-
-  - "llm"   : Claude's real tool-use API (needs anthropic + ANTHROPIC_API_KEY)
-  - "local" : deterministic offline reasoning agent with real tool calls
-  - "auto"  (default): use llm if a key is available, else fall back to local
-
-Usage:
-    from agent import TriageAgent
-    from schema import TriageInput
-
-    agent = TriageAgent()  # mode="auto"
-    result = agent.triage(TriageInput(id="t1", text="my app crashed"))
-    print(result.to_dict())
-"""
-
 from __future__ import annotations
 import os
 from schema import TriageInput, TriageOutput
@@ -32,7 +14,7 @@ class TriageAgent:
             self._init_llm(required=True)
         elif mode == "auto":
             self._init_llm(required=False)
-        # mode == "local" -> nothing else to init
+       
 
     def _init_llm(self, required: bool):
         try:
@@ -41,7 +23,7 @@ class TriageAgent:
         except Exception as e:
             if required:
                 raise
-            self._llm = None  # fall back silently to local in auto mode
+            self._llm = None  
 
     @property
     def active_backend(self) -> str:
