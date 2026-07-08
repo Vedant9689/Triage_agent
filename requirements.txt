@@ -1,0 +1,5 @@
+# Core project: pure Python standard library only, no install needed.
+
+# Optional -- only required if you want to run the real Claude tool-calling
+# backend (llm_agent.py) instead of the default offline local agent:
+anthropic>=0.40.0
