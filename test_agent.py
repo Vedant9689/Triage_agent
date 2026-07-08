@@ -1,12 +1,3 @@
-"""
-test_agent.py
--------------
-Lightweight sanity checks (plain asserts, no pytest dependency needed --
-but works fine under pytest too).
-
-Run:  python3 test_agent.py
-"""
-
 from schema import TriageInput
 from agent import TriageAgent
 import tools
