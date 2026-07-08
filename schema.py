@@ -1,22 +1,6 @@
-"""
-schema.py
----------
-Typed data structures shared across the triage agent system.
-
-Keeping these as plain dataclasses (rather than loose dicts) means every
-part of the pipeline agrees on what a "ticket", a "tool call", and a
-"decision" look like, and makes the JSON we write to /examples deterministic.
-"""
-
 from dataclasses import dataclass, field, asdict
 from typing import Optional, Any, Dict, List
 import time
-
-
-# ---------------------------------------------------------------------------
-# Fixed vocabulary the whole system commits to. This is intentionally small
-# (4-6 categories, 3 priorities) per the assignment spec.
-# ---------------------------------------------------------------------------
 
 CATEGORIES = [
     "technical_bug",        # something is broken / erroring / crashing
